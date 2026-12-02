@@ -34,6 +34,56 @@ local function normalize_key(opts)
   return key:gsub("^%s*[Bb][Ee][Aa][Rr][Ee][Rr]%s+", "")
 end
 
+-- 思考强度：off（默认）/ low / high / max。
+-- DeepSeek 的思考模式默认开启（deepseek-flash 尤其明显），所以 off 必须显式发 disabled。
+local THINKING_ALIASES = {
+  off = "off",
+  disabled = "off",
+  none = "off",
+  ["false"] = "off",
+  low = "low",
+  minimal = "low",
+  high = "high",
+  medium = "high",
+  xhigh = "high",
+  default = "high",
+  on = "high",
+  enabled = "high",
+  auto = "high",
+  ["true"] = "high",
+  max = "max",
+  ultra = "max",
+}
+
+local warned_thinking = {}
+
+local function normalize_thinking(value)
+  if value == nil or value == false then
+    return "off"
+  end
+  if value == true then
+    return "high"
+  end
+
+  local key = vim.trim(tostring(value)):lower()
+  local normalized = THINKING_ALIASES[key]
+  if normalized then
+    return normalized
+  end
+
+  if not warned_thinking[key] then
+    warned_thinking[key] = true
+    vim.notify(
+      string.format(
+        "DeepSeek thinking 配置值无效：%s（可用：off/low/high/max），已按 off 处理",
+        tostring(value)
+      ),
+      vim.log.levels.WARN
+    )
+  end
+  return "off"
+end
+
 local function join_url(base, path)
   base = vim.trim(base or "")
   if base == "" then
@@ -111,6 +161,14 @@ local function request(text, req, opts, cb)
   local temperature = tonumber(opts.temperature)
   if temperature then
     payload.temperature = temperature
+  end
+
+  local thinking = normalize_thinking(opts.thinking)
+  if thinking == "off" then
+    payload.thinking = { type = "disabled" }
+  else
+    payload.thinking = { type = "enabled" }
+    payload.reasoning_effort = thinking
   end
 
   local cmd = { "curl", "-sS", "-L", "-m", tostring(timeout) }

@@ -18,6 +18,8 @@ M.defaults = {
       temperature = nil,
       system_prompt = nil,
       proxy = nil,
+      -- off（默认）显式关闭思考；low/high/max 开启并设置思考强度。
+      thinking = "off",
     },
     -- mode: auto（有 api_key 走 cloud，否则走 gtx）/ cloud / gtx。
     google = {

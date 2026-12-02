@@ -40,6 +40,7 @@ return {
         base_url = "https://api.deepseek.com",
         timeout = 30,
         max_bytes = 4000,
+        thinking = "off", -- 默认关闭思考；可改 low/high/max
       },
       google = {
         -- auto: 有 api_key 走 Cloud v2，否则用 proxy 走 gtx 免费接口
@@ -75,6 +76,7 @@ require("fanyi").setup({
       model = "deepseek-chat",
       timeout = 30,
       max_bytes = 4000,
+      thinking = "off", -- off（默认）| low | high | max
       -- temperature = 1.0,          -- 可选，不填用 API 默认
       -- system_prompt = "...",      -- 可选，自定义翻译提示词
       -- proxy = "http://127.0.0.1:7897", -- 可选，DeepSeek 需要代理时填
@@ -99,6 +101,7 @@ require("fanyi").setup({
 
 - 调 OpenAI 兼容的 `POST {base_url}/chat/completions`，默认 `base_url = "https://api.deepseek.com"`、`model = "deepseek-chat"`。
 - `api_key` 必填；支持 `proxy`、`temperature`、`system_prompt`。
+- `thinking`：思考强度，`"off"`（默认）| `"low"` | `"high"` | `"max"`。`off` 会显式发送 `{"thinking":{"type":"disabled"}}`（`deepseek-flash` 默认开启思考，必须显式关闭）；其余值发送 `{"thinking":{"type":"enabled"}}` + `reasoning_effort`。2026-12-02 实测：`deepseek-flash` 默认思考、`deepseek-chat` 默认不思考，两者都支持该参数。思考模式下 API 会忽略 `temperature`。
 - 文本按句/UTF-8 安全分块（默认 `max_bytes = 4000`），顺序请求后拼接；请求异步，不阻塞界面。
 - 默认提示词要求只输出译文、保留换行和格式。
 
